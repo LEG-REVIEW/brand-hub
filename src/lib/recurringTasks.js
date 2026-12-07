@@ -10,7 +10,7 @@ export const RECURRING_WEEKLY_TASKS = [
     taskTitle: '주간 인스타그램 디자인',
     taskDescription: '이번 주 인스타그램 포스트 디자인 3장 제작',
     links: ['https://canva.link/gwjdqihade9ia43'],
-    assignedTo: '경민',
+    assignedTo: '슬기',
   },
 ];
 
@@ -28,6 +28,6 @@ export const RECURRING_MONTHLY_TASKS = [
       '4. Facebook은 제외하고 Instagram만 체크\n' +
       '5. CSV 다운로드 후 업로드',
     links: [],
-    assignedTo: '경민',
+    assignedTo: '슬기',
   },
 ];

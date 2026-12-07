@@ -1,13 +1,12 @@
 // Who a task can be assigned to. Edit this list when the team changes —
 // no other code needs to change.
-export const TEAM_MEMBERS = ['슬기', '경민', '상원', '정진', '대표님'];
+export const TEAM_MEMBERS = ['슬기', '상원', '정진', '대표님'];
 
 // A color per person, used for badges/chips throughout the board. Add a new
 // name here too when adding someone to TEAM_MEMBERS above. Falls back to a
 // neutral grey for anyone not listed.
 export const TEAM_MEMBER_COLORS = {
   슬기: '#8FA8C8',
-  경민: '#E3A994',
   상원: '#B7C9A8',
   정진: '#A88BB8',
   대표님: '#D8B26A',
@@ -28,7 +27,6 @@ export function getTeamMemberColor(name) {
 // are simply skipped until then (no error, no crash).
 export const TEAM_MEMBER_TELEGRAM_IDS = {
   슬기: '8860998831',
-  경민: '8914313866',
   상원: '',
   정진: '',
   대표님: '',
@@ -56,7 +54,6 @@ export function toggleAssignee(value, name) {
 // Leave '' to skip a person.
 export const TEAM_MEMBER_CALENDAR_IDS = {
   슬기: 'd8fbdac67e50d35367dc47a0b64e78922b70b5fd460277b946ceaef777ba80c9@group.calendar.google.com',
-  경민: '',
   상원: '',
   정진: '',
   대표님: '',
