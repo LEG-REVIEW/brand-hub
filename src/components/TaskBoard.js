@@ -690,6 +690,12 @@ export default function TaskBoard() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
         <h1 style={{ fontSize: 20, fontWeight: 700, color: '#1a1a1a' }}>✅ Tasks</h1>
         <div style={{ display: 'flex', gap: 8 }}>
+          <a
+            href="/content"
+            style={{ padding: '8px 14px', background: '#fff', color: '#666', border: '1px solid #ddd', borderRadius: 8, fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}
+          >
+            📅 콘텐츠
+          </a>
           <button
             onClick={() => setView(view === 'archive' ? 'board' : 'archive')}
             style={{
