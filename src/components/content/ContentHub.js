@@ -202,7 +202,7 @@ function Calendar({ ctx, month: chosen, setMonth, statuses, setStatuses, openUpl
               <div key={s} className={['day', off && 'off', s === today && 'today', (ps.length || ev.length) && 'has', over === s && 'over'].filter(Boolean).join(' ')} {...zone(s)}>
                 <div className="dn"><span>{off || d.getDate() === 1 ? `${d.getMonth() + 1}월 ` : ''}{d.getDate()}<i className="mob">일 ({DOW[d.getDay()]})</i></span><button className="plus" onClick={() => openUpload({ date: s })} aria-label={nice(s) + '에 포스트 올리기'}>+</button></div>
                 {hol.map((h) => <div key={h.name} className="hol">{h.name}</div>)}
-                {ev.map((e) => <div key={e.id} className="ev" style={{ color: clientInfo(e.client).color }}>{e.text}</div>)}
+                {ev.map((e) => { const c = clientInfo(e.client); return <div key={e.id} className="ev" style={{ '--c': c.color }}>{ctx.client === 'all' && <em>{c.name}</em>}{e.text}</div> })}
                 {(opened.includes(s) ? ps : ps.slice(0, PER_DAY)).map((p) => <Card key={p.id} p={p} ctx={ctx} />)}
                 {ps.length > PER_DAY && <button className="more" aria-expanded={opened.includes(s)} onClick={() => setOpened((l) => (l.includes(s) ? l.filter((x) => x !== s) : [...l, s]))}>{opened.includes(s) ? '접기' : `+${ps.length - PER_DAY}개 더보기`}</button>}
               </div>

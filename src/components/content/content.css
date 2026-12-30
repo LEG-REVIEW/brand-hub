@@ -45,6 +45,7 @@
 .cc .day.today .dn span { background: var(--ink); color: #fff; border-radius: 10px; padding: 1px 8px }
 .cc .plus { padding: 0; width: 24px; height: 24px; line-height: 20px; opacity: 0; color: var(--soft); font-size: 17px } .cc .day:hover .plus, .cc .plus:focus-visible { opacity: 1 }
 .cc .ev, .cc .hol { font-size: 13px; font-weight: 650; line-height: 1.35; padding: 0 4px 6px } .cc .hol { color: var(--soft); font-weight: 500 }
+.cc .ev { padding: 5px 7px 5px 9px; margin-bottom: 6px; border-radius: 7px; border-left: 4px solid var(--c); background: color-mix(in srgb, var(--c) 9%, #fff); color: var(--ink) } .cc .ev em { display: block; font-style: normal; color: var(--c) }
 .cc .card { display: flex; gap: 9px; padding: 7px 7px 7px 11px; border-radius: 9px; position: relative; background: #fff; border: 1px solid var(--line); margin-bottom: 6px; overflow: hidden }
 .cc .card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c) }
 .cc .card.mini { align-items: center; gap: 6px; padding: 4px 7px 4px 11px; font-size: 13px; font-weight: 600 } .cc .mini .mt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .cc .mini small { font-size: 13px; font-weight: 500; color: var(--soft) } .cc .mini .tag { flex: none }
