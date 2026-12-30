@@ -93,6 +93,7 @@ export default function PostDetail({ post: p, slide: wanted, ctx }) {
             {field('format', '형식', sel('format', FORMATS.map((t) => [t, t])))}
           </div>
           <label className="ck collab"><input type="checkbox" checked={!!p.collab} onChange={(e) => set('collab', e.target.checked)} /><span>다른 계정과 공동 게시</span></label>
+          <label className="ck collab"><input type="checkbox" checked={!!p.holiday} onChange={(e) => set('holiday', e.target.checked)} /><span>홀리데이</span></label>
           <section>
             <h3>코멘트</h3>
             <textarea ref={input} rows="2" value={text} onChange={(e) => setText(e.target.value)} placeholder="고칠 점을 적어 주세요" />

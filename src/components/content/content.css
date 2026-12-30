@@ -61,6 +61,11 @@
 .cc .steps { display: flex; margin-top: 14px } .cc .steps button { flex: 1; padding: 9px 4px; border-radius: 0; margin-left: -1px; color: var(--soft); font-weight: 500; position: relative } .cc .steps button:first-child { border-radius: 8px 0 0 8px; margin-left: 0 } .cc .steps button:last-child { border-radius: 0 8px 8px 0 }
 .cc .steps button.on { border-color: currentColor; font-weight: 700; z-index: 1 } .cc .steps button.on.s-idea { background: #f0ece4; color: #5f594f } .cc .steps button.on.s-draft { background: #ece8f8; color: #5a45a0 } .cc .steps button.on.s-review { background: #dff0f4; color: #1d6273 } .cc .steps button.on.s-scheduled { background: #eaf3d8; color: #4c6a12 } .cc .steps button.on.s-posted { background: var(--green-bg); color: var(--green) }
 .cc .filter button.on.s-idea { background: #f0ece4; color: #5f594f; border-color: currentColor } .cc .filter button.on.s-draft { background: #ece8f8; color: #5a45a0; border-color: currentColor } .cc .filter button.on.s-review { background: #dff0f4; color: #1d6273; border-color: currentColor } .cc .filter button.on.s-scheduled { background: #eaf3d8; color: #4c6a12; border-color: currentColor } .cc .filter button.on.s-posted { background: var(--green-bg); color: var(--green); border-color: currentColor }
+.cc .tag.hday { background: #fbe9e4; color: #a03a22 }
+.cc .more { width: 100%; padding: 5px 7px; font-size: 13px; color: var(--soft) } .cc .more:hover { color: var(--ink) }
+.cc .hposts { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; align-items: start }
+.cc .hposts article { display: flex; gap: 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px } .cc .hposts article > div { flex: 1; min-width: 0 }
+.cc .hposts img, .cc .hposts .noimg { width: 150px; aspect-ratio: 4/5; object-fit: cover; border-radius: 8px; display: block } .cc .hposts p { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 10px; font-size: 14.5px; line-height: 1.55 }
 .cc .tray { margin-top: 18px; padding: 14px; border: 1px dashed #c9c1b3; border-radius: 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; color: var(--soft) } .cc .tray .card { width: 230px; margin: 0; color: var(--ink) }
 
 .cc .phones { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 24px; align-items: start }
@@ -107,5 +112,6 @@
   .cc .filter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 14px; padding: 2px 16px } .cc .filter button { flex: none }
   .cc .post { grid-template-columns: minmax(0, 1fr); gap: 20px } .cc .view { position: static }
   .cc .dow, .cc .hidemob, .cc .hol, .cc .day:not(.has) { display: none } .cc .grid { display: block } .cc .day { border-left: 0; min-height: 0; padding: 10px 12px } .cc .mob { display: inline } .cc .plus { opacity: 1 }
+  .cc .hposts { grid-template-columns: minmax(0, 1fr) } .cc .hposts img, .cc .hposts .noimg { width: 96px }
   .cc .act { flex-wrap: wrap } .cc .rows > div { flex-wrap: wrap } .cc .shade { padding: 0; place-items: end stretch } .cc .modal { border-radius: 14px 14px 0 0; padding: 18px 16px 0 }
 }

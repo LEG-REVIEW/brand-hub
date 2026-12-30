@@ -7,9 +7,11 @@ import PostDetail from './PostDetail'
 import UploadModal from './UploadModal'
 import { CheckRow, CommentRow, Thumb } from './Rows'
 import { DOW, STATUS, api, byDate, day, iso, nice, SHARE } from './util'
+
+const PER_DAY = 3 // cards shown in a calendar day before "더보기"
 import './content.css'
 
-const TABS = [['calendar', '캘린더'], ['feed', '피드'], ['checks', '확인할 것'], ['comments', '코멘트']]
+const TABS = [['calendar', '캘린더'], ['feed', '피드'], ['holiday', '홀리데이'], ['checks', '확인할 것'], ['comments', '코멘트']]
 const parseHash = () => {
   const [, view = 'calendar', id = '', slide = '1'] = decodeURIComponent(window.location.hash).split('/')
   return { view: view || 'calendar', id, slide: Math.max(1, +slide || 1) }
@@ -101,6 +103,7 @@ export default function ContentHub() {
         {route.view === 'post'
           ? post ? <PostDetail key={post.id} post={post} slide={route.slide} ctx={ctx} /> : <p>이 포스트를 찾지 못했어요. <a className="link" href="#/calendar">캘린더로 돌아가기</a></p>
           : route.view === 'feed' ? <Feed ctx={ctx} />
+          : route.view === 'holiday' ? <Holiday ctx={ctx} />
           : route.view === 'checks' ? <Checks ctx={ctx} />
           : route.view === 'comments' ? <Comments ctx={ctx} />
           : <Calendar ctx={ctx} month={month} setMonth={setMonth} statuses={statuses} setStatuses={setStatuses} openUpload={(o) => setUpload({ client: client === 'all' ? '' : client, ...o })} />}
@@ -133,6 +136,7 @@ function Card({ p, ctx }) {
         <small>{[p.format, p.type].filter(Boolean).join(', ')}</small>
         <span className="tags">
           <span className={'tag s-' + p.status}>{STATUS[p.status] || p.status}</span>
+          {p.holiday && <span className="tag hday">홀리데이</span>}
           {p.collab && <span className="tag">공동 게시</span>}
           {checks > 0 && <span className="tag wait">확인 {checks}</span>}
           {comments > 0 && <span className="tag cmt">코멘트 {comments}</span>}
@@ -147,6 +151,7 @@ function Calendar({ ctx, month: chosen, setMonth, statuses, setStatuses, openUpl
   const shown = ctx.data.posts.filter((p) => !statuses.length || statuses.includes(p.status))
   const data = { ...ctx.data, posts: shown }
   const [over, setOver] = useState(null)
+  const [opened, setOpened] = useState([]) // days showing all their cards
   const today = iso(new Date())
   // Opens on the month of the next post to publish.
   const upcoming = (posts) => posts.find((p) => p.date >= today && p.status !== 'posted') || posts.filter((p) => p.date).at(-1)
@@ -194,7 +199,8 @@ function Calendar({ ctx, month: chosen, setMonth, statuses, setStatuses, openUpl
                 <div className="dn"><span>{off || d.getDate() === 1 ? `${d.getMonth() + 1}월 ` : ''}{d.getDate()}<i className="mob">일 ({DOW[d.getDay()]})</i></span><button className="plus" onClick={() => openUpload({ date: s })} aria-label={nice(s) + '에 포스트 올리기'}>+</button></div>
                 {hol.map((h) => <div key={h.name} className="hol">{h.name}</div>)}
                 {ev.map((e) => <div key={e.id} className="ev" style={{ color: clientInfo(e.client).color }}>{e.text}</div>)}
-                {ps.map((p) => <Card key={p.id} p={p} ctx={ctx} />)}
+                {(opened.includes(s) ? ps : ps.slice(0, PER_DAY)).map((p) => <Card key={p.id} p={p} ctx={ctx} />)}
+                {ps.length > PER_DAY && <button className="more" aria-expanded={opened.includes(s)} onClick={() => setOpened((l) => (l.includes(s) ? l.filter((x) => x !== s) : [...l, s]))}>{opened.includes(s) ? '접기' : `+${ps.length - PER_DAY}개 더보기`}</button>}
               </div>
             )
           })}
@@ -215,6 +221,38 @@ function Feed({ ctx }) {
       <div className="phones">{groups.map(({ c, posts }) => (
         <div key={c.id} className="phone"><p>{c.instagram || c.name}</p><div className="grid3">{posts.map((p) => <a key={p.id} href={'#/post/' + p.id} aria-label={p.title}>{p.images[0] ? <Thumb src={p.images[0]} w={384} /> : <em>{p.title}</em>}<span>{day(p.date).getMonth() + 1}/{day(p.date).getDate()}</span></a>)}</div></div>
       ))}</div>
+    </>
+  )
+}
+
+// Holiday posts of every client side by side, with the full captions.
+function Holiday({ ctx }) {
+  const posts = ctx.data.posts.filter((p) => p.holiday)
+  const dates = [...new Set(posts.map((p) => p.date))].sort().reverse()
+  const copy = async (p) => { try { await navigator.clipboard.writeText(p.caption); ctx.actions.toast('문구를 복사했어요') } catch { ctx.actions.toast('복사하지 못했어요') } }
+  return (
+    <>
+      <div className="head"><h1>홀리데이</h1><span className="note">포스트를 열고 홀리데이를 체크하면 여기에 모여요.</span></div>
+      {!posts.length && <p className="note">홀리데이 포스트가 아직 없어요.</p>}
+      {dates.map((d) => (
+        <div key={d} className="group">
+          <div className="ghead"><h3>{d ? `${d.slice(0, 4)}년 ` : ''}{nice(d)}, {posts.filter((p) => p.date === d).length}개</h3></div>
+          <div className="hposts">{posts.filter((p) => p.date === d).map((p) => {
+            const c = clientInfo(p.client)
+            return (
+              <article key={p.id}>
+                <a href={'#/post/' + p.id} aria-label={`${c.name}, ${p.title}`}>{p.images[0] ? <Thumb src={p.images[0]} w={384} /> : <span className="noimg" />}</a>
+                <div>
+                  <div className="cname"><i style={{ background: c.color }} />{c.name}</div>
+                  <div className="tags"><span className={'tag s-' + p.status}>{STATUS[p.status] || p.status}</span>{p.time && <span className="tag">{c.zone || '밴쿠버'} {p.time}</span>}</div>
+                  <p>{p.caption || '문구가 아직 없어요.'}</p>
+                  <div className="act">{p.caption && <button onClick={() => copy(p)}>문구 복사</button>}<a className="btn" href={'#/post/' + p.id}>포스트 열기</a></div>
+                </div>
+              </article>
+            )
+          })}</div>
+        </div>
+      ))}
     </>
   )
 }

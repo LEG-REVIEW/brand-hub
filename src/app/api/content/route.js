@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 // Fields the page may write, per kind.
 const FIELDS = {
-  post: ['title', 'type', 'format', 'date', 'time', 'status', 'gist', 'caption', 'images', 'link', 'label', 'reel', 'reelNote', 'sources', 'links', 'collab', 'createdBy'],
+  post: ['title', 'type', 'format', 'date', 'time', 'status', 'gist', 'caption', 'images', 'link', 'label', 'reel', 'reelNote', 'sources', 'links', 'collab', 'holiday', 'createdBy'],
   comment: ['post', 'slide', 'x', 'y', 'area', 'text', 'status', 'reply', 'author'],
   check: ['title', 'who', 'why', 'ask', 'posts', 'spots', 'status', 'answer'],
   event: ['date', 'text'],
