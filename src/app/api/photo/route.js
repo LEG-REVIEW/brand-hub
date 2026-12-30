@@ -1,23 +1,37 @@
 import { NextResponse } from 'next/server';
-import { get } from '@vercel/blob';
+import { readImage } from '../../../lib/contentStore';
 
 // Streams a photo from the private Blob store (see lib/attachments.js).
-// Only paths created by the Telegram bot (telegram/...) can be read.
+// Only paths created by the Telegram bot (telegram/...) and the content page
+// (content/...) can be read.
 export const dynamic = 'force-dynamic';
+
+const WIDTHS = ['256', '384'];
+
+async function toBuffer(body) {
+  return Buffer.isBuffer(body) ? body : Buffer.from(await new Response(body).arrayBuffer());
+}
 
 export async function GET(request) {
   const pathname = request.nextUrl.searchParams.get('pathname') || '';
-  if (!pathname.startsWith('telegram/') || pathname.includes('..')) {
+  if (!/^(telegram|content)\//.test(pathname) || pathname.includes('..')) {
     return NextResponse.json({ error: 'Bad request' }, { status: 400 });
   }
+  const width = request.nextUrl.searchParams.get('w');
   try {
-    const result = await get(pathname, { access: 'private' });
-    if (!result || result.statusCode !== 200) return new NextResponse('Not found', { status: 404 });
-    return new NextResponse(result.stream, {
+    const image = await readImage(pathname);
+    if (!image) return new NextResponse('Not found', { status: 404 });
+    let { body, contentType } = image;
+    if (WIDTHS.includes(width)) {
+      const { default: sharp } = await import('sharp');
+      body = await sharp(await toBuffer(body)).rotate().resize({ width: Number(width), withoutEnlargement: true }).webp({ quality: 72 }).toBuffer();
+      contentType = 'image/webp';
+    }
+    return new NextResponse(body, {
       headers: {
-        'Content-Type': result.blob.contentType,
+        'Content-Type': contentType,
         'X-Content-Type-Options': 'nosniff',
-        'Cache-Control': 'private, max-age=86400',
+        'Cache-Control': 'private, max-age=31536000, immutable',
       },
     });
   } catch (err) {

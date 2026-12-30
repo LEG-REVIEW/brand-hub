@@ -1,4 +1,5 @@
 import './globals.css'
+import AuthRedirect from '../components/AuthRedirect'
 
 export const metadata = {
   title: 'Brand Hub — Vancouver Marketing Agency',
@@ -8,7 +9,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><AuthRedirect />{children}</body>
     </html>
   )
 }
