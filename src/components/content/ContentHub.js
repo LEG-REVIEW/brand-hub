@@ -6,7 +6,7 @@ import { TEAM_MEMBERS } from '../../lib/teamMembers'
 import PostDetail from './PostDetail'
 import UploadModal from './UploadModal'
 import { CheckRow, CommentRow, Thumb } from './Rows'
-import { DOW, STATUS, api, byDate, day, iso, nice } from './util'
+import { DOW, STATUS, api, byDate, day, iso, nice, SHARE } from './util'
 import './content.css'
 
 const TABS = [['calendar', '캘린더'], ['feed', '피드'], ['checks', '확인할 것'], ['comments', '코멘트']]
@@ -115,8 +115,17 @@ function Card({ p, ctx }) {
   const c = clientInfo(p.client)
   const checks = ctx.all.checks.filter((k) => k.status === 'open' && k.posts.includes(p.id)).length
   const comments = ctx.all.comments.filter((k) => k.status === 'open' && k.post === p.id).length
+  const link = { href: '#/post/' + p.id, draggable: true, onDragStart: (e) => { e.dataTransfer.setData('text/post', p.id); e.dataTransfer.effectAllowed = 'move' }, style: { '--c': c.color } }
+  // A story that only reshares a feed post stays a one-line chip.
+  if (p.format === '스토리' && p.label === SHARE) return (
+    <a className="card mini" {...link} title={[c.name, p.title, p.time, STATUS[p.status]].filter(Boolean).join(', ')}>
+      <span className="mt">{p.time && <small>{p.time}</small>} {p.title}</span>
+      {checks > 0 && <span className="tag wait">확인 {checks}</span>}
+      {comments > 0 && <span className="tag cmt">코멘트 {comments}</span>}
+    </a>
+  )
   return (
-    <a className="card" href={'#/post/' + p.id} draggable onDragStart={(e) => { e.dataTransfer.setData('text/post', p.id); e.dataTransfer.effectAllowed = 'move' }} style={{ '--c': c.color }}>
+    <a className="card" {...link}>
       {p.images[0] ? <Thumb src={p.images[0]} /> : <span className="noimg" />}
       <span className="t">
         {ctx.client === 'all' && <em>{c.name}</em>}

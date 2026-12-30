@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { FORMATS, STATUS, iso, day, uploadImage } from './util'
+import { FORMATS, SHARE, STATUS, iso, day, uploadImage } from './util'
 
 const NEW = '__new'
 const baseName = (f) => f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim()
@@ -10,7 +10,7 @@ export default function UploadModal({ start, clients, actions, me, close, done }
   const [files, setFiles] = useState([])
   const [split, setSplit] = useState(false)
   const [rows, setRows] = useState({})
-  const [one, setOne] = useState({ title: '', caption: '', format: '', link: '' })
+  const [one, setOne] = useState({ title: '', caption: '', format: '', link: '', share: false })
   const [date, setDate] = useState(start.date || '')
   const [status, setStatus] = useState('draft')
   const [busy, setBusy] = useState('')
@@ -58,7 +58,7 @@ export default function UploadModal({ start, clients, actions, me, close, done }
         actions.toast(`포스트 ${files.length}개를 올렸어요`)
         done(target, rowOf(files[0], 0).date)
       } else {
-        await actions.create({ ...common, title: one.title.trim() || (files[0] && baseName(files[0].file)) || '제목 없음', date, format: one.format || (files.length > 1 ? '여러 장' : '사진'), caption: one.caption, link: one.link.trim(), images: refs })
+        await actions.create({ ...common, title: one.title.trim() || (files[0] && baseName(files[0].file)) || '제목 없음', date, format: one.format || (files.length > 1 ? '여러 장' : '사진'), label: one.format === '스토리' && one.share ? SHARE : '', caption: one.caption, link: one.link.trim(), images: refs })
         actions.toast('포스트를 올렸어요')
         done(target, date)
       }
@@ -88,6 +88,7 @@ export default function UploadModal({ start, clients, actions, me, close, done }
           <label>상태<select value={status} onChange={(e) => setStatus(e.target.value)}>{Object.entries(STATUS).map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
           {!(split && files.length > 1) && <label>형식<select value={one.format || (files.length > 1 ? '여러 장' : '사진')} onChange={(e) => setOne({ ...one, format: e.target.value })}>{FORMATS.map((f) => <option key={f}>{f}</option>)}</select></label>}
         </div>
+        {one.format === '스토리' && !(split && files.length > 1) && <label className="ck collab"><input type="checkbox" checked={one.share} onChange={(e) => setOne({ ...one, share: e.target.checked })} /><span>피드 공유 (캘린더에 작게 보여요)</span></label>}
         {split && files.length > 1 ? (
           <div className="rows">{files.map((f, i) => { const r = rowOf(f, i); return <div key={f.key}><img src={f.url} alt="" /><input value={r.title} onChange={(e) => setRow(f.key, { title: e.target.value })} aria-label={`${i + 1}번째 제목`} /><input type="date" value={r.date} onChange={(e) => setRow(f.key, { date: e.target.value })} aria-label={`${i + 1}번째 날짜`} /><button className="text" onClick={() => setFiles((l) => l.filter((x) => x !== f))}>빼기</button></div> })}</div>
         ) : (

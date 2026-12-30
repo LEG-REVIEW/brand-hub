@@ -47,6 +47,7 @@
 .cc .ev, .cc .hol { font-size: 13px; font-weight: 650; line-height: 1.35; padding: 0 4px 6px } .cc .hol { color: var(--soft); font-weight: 500 }
 .cc .card { display: flex; gap: 9px; padding: 7px 7px 7px 11px; border-radius: 9px; position: relative; background: #fff; border: 1px solid var(--line); margin-bottom: 6px; overflow: hidden }
 .cc .card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c) }
+.cc .card.mini { align-items: center; gap: 6px; padding: 4px 7px 4px 11px; font-size: 13px; font-weight: 600 } .cc .mini .mt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .cc .mini small { font-size: 13px; font-weight: 500; color: var(--soft) } .cc .mini .tag { flex: none }
 .cc .card:hover { border-color: #b5ab99 }
 .cc .card img, .cc .noimg { width: 58px; aspect-ratio: 4/5; object-fit: cover; border-radius: 5px; flex: none; align-self: flex-start } .cc .noimg { background: var(--bg); border: 1px dashed #c9c1b3 }
 .cc .t { min-width: 0; font-size: 14px; line-height: 1.35; display: block }

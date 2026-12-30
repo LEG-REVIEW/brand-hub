@@ -3,6 +3,7 @@ import { blobRefToUrl } from '../../lib/attachments'
 // In working order. review = handed to the client or a coworker.
 export const STATUS = { idea: '기획', draft: '디자인 중', review: '검토 중', scheduled: '스케줄링', posted: '게시됨' }
 export const FORMATS = ['사진', '여러 장', '스토리', '릴스']
+export const SHARE = '피드 공유' // label of a story that reshares a feed post
 export const TYPES = ['브랜딩', '메뉴', '제품', '교육', '행사', '프로모션']
 export const DOW = '일월화수목금토'
 
