@@ -21,6 +21,7 @@ export default function ContentHub() {
   const [route, setRoute] = useState(parseHash)
   const [client, setClient] = useState(() => new URLSearchParams(window.location.search).get('client') || sessionStorage.getItem('content-client') || 'all')
   const [month, setMonth] = useState(null)
+  const [statuses, setStatuses] = useState([]) // calendar filter; empty = all
   const [upload, setUpload] = useState(null)
   const [toastText, setToast] = useState('')
   const [me, setMe] = useState(() => localStorage.getItem('brandhub_identity') || '')
@@ -102,9 +103,9 @@ export default function ContentHub() {
           : route.view === 'feed' ? <Feed ctx={ctx} />
           : route.view === 'checks' ? <Checks ctx={ctx} />
           : route.view === 'comments' ? <Comments ctx={ctx} />
-          : <Calendar ctx={ctx} month={month} setMonth={setMonth} openUpload={(o) => setUpload({ client: client === 'all' ? '' : client, ...o })} />}
+          : <Calendar ctx={ctx} month={month} setMonth={setMonth} statuses={statuses} setStatuses={setStatuses} openUpload={(o) => setUpload({ client: client === 'all' ? '' : client, ...o })} />}
       </main>
-      {upload && <UploadModal start={upload} clients={[...withPosts, ...active.filter((c) => !withPosts.some((w) => w.id === c.id))]} actions={actions} me={me} close={() => setUpload(null)} done={(c, date) => { setUpload(null); if (client !== 'all') setClient(c); if (date) setMonth(day(date.slice(0, 7) + '-01')); window.location.hash = '#/calendar' }} />}
+      {upload && <UploadModal start={upload} clients={[...withPosts, ...active.filter((c) => !withPosts.some((w) => w.id === c.id))]} actions={actions} me={me} close={() => setUpload(null)} done={(c, date) => { setUpload(null); setStatuses([]); if (client !== 'all') setClient(c); if (date) setMonth(day(date.slice(0, 7) + '-01')); window.location.hash = '#/calendar' }} />}
       <div className={'toast ' + (toastText ? 'on' : '')} role="status">{toastText}</div>
     </div>
   )
@@ -132,14 +133,25 @@ function Card({ p, ctx }) {
   )
 }
 
-function Calendar({ ctx, month: chosen, setMonth, openUpload }) {
-  const { data, all, actions } = ctx
+function Calendar({ ctx, month: chosen, setMonth, statuses, setStatuses, openUpload }) {
+  const { all, actions } = ctx
+  const shown = ctx.data.posts.filter((p) => !statuses.length || statuses.includes(p.status))
+  const data = { ...ctx.data, posts: shown }
   const [over, setOver] = useState(null)
   const today = iso(new Date())
   // Opens on the month of the next post to publish.
-  const next = data.posts.find((p) => p.date >= today && p.status !== 'posted') || data.posts.filter((p) => p.date).at(-1)
+  const upcoming = (posts) => posts.find((p) => p.date >= today && p.status !== 'posted') || posts.filter((p) => p.date).at(-1)
+  const next = upcoming(ctx.data.posts)
   const month = chosen || day((next?.date || today).slice(0, 7) + '-01')
   const y = month.getFullYear(), m = month.getMonth()
+  // Picking a status with nothing in this month goes to the month that has it.
+  const toggle = (s) => {
+    const pick = statuses.includes(s) ? statuses.filter((x) => x !== s) : [...statuses, s]
+    const posts = ctx.data.posts.filter((p) => pick.includes(p.status))
+    const to = !posts.some((p) => p.date.startsWith(iso(month).slice(0, 7))) && upcoming(posts)
+    setStatuses(pick)
+    setMonth(to ? day(to.date.slice(0, 7) + '-01') : month)
+  }
   const move = (n) => setMonth(new Date(y, m + n, 1, 12))
   const holidays = [...getCanadianHolidays(y - 1), ...getCanadianHolidays(y), ...getCanadianHolidays(y + 1)]
   const cells = []
@@ -155,9 +167,14 @@ function Calendar({ ctx, month: chosen, setMonth, openUpload }) {
   }
   const zone = (date) => ({ onDragOver: (e) => { e.preventDefault(); setOver(date) }, onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(null) }, onDrop: (e) => drop(e, date) })
   const loose = data.posts.filter((p) => !p.date)
+  const jump = upcoming(data.posts)
   return (
     <>
       <div className="head"><h1>{y}년 {m + 1}월</h1><button onClick={() => move(-1)} aria-label="이전 달">이전</button><button onClick={() => move(1)} aria-label="다음 달">다음</button><button onClick={() => setMonth(day(today.slice(0, 7) + '-01'))}>이번 달</button><span className="sp" /><span className="note hidemob">사진을 날짜 칸에 끌어다 놓으면 바로 올릴 수 있어요</span></div>
+      <div className="filter" role="group" aria-label="상태로 골라 보기">
+        <button className={statuses.length ? '' : 'on'} aria-pressed={!statuses.length} onClick={() => setStatuses([])}>모든 상태</button>
+        {Object.entries(STATUS).map(([s, t]) => <button key={s} className={statuses.includes(s) ? 'on s-' + s : ''} aria-pressed={statuses.includes(s)} onClick={() => toggle(s)}>{t} <small>{ctx.data.posts.filter((p) => p.status === s).length}</small></button>)}
+      </div>
       <div className="cal">
         <div className="dow">{[...DOW].map((d) => <div key={d}>{d}</div>)}</div>
         <div className="grid">
@@ -174,7 +191,7 @@ function Calendar({ ctx, month: chosen, setMonth, openUpload }) {
           })}
         </div>
       </div>
-      {!data.posts.some((p) => p.date.startsWith(iso(month).slice(0, 7))) && <p className="note" style={{ marginTop: 12 }}>이 달에는 아직 포스트가 없어요.</p>}
+      {!data.posts.some((p) => p.date.startsWith(iso(month).slice(0, 7))) && <p className="note" style={{ marginTop: 12 }}>이 달에는 {statuses.length ? `${statuses.map((s) => STATUS[s]).join(', ')} 포스트가` : '아직 포스트가'} 없어요. {jump && <button onClick={() => setMonth(day(jump.date.slice(0, 7) + '-01'))}>{day(jump.date).getMonth() + 1}월로 가기</button>}</p>}
       {loose.length > 0 && <div className="tray" {...zone('')}><span>날짜 없음</span>{loose.map((p) => <Card key={p.id} p={p} ctx={ctx} />)}</div>}
     </>
   )
