@@ -75,6 +75,10 @@ export default function ContentHub() {
   const mine = (l) => (client === 'all' ? l : l.filter((i) => i.client === client))
   const data = { posts: mine(all.posts), comments: mine(all.comments), checks: mine(all.checks), events: mine(all.events) }
   const withPosts = [...new Set(all.posts.map((p) => p.client))].map(clientInfo).sort((a, b) => a.name.localeCompare(b.name))
+  // The feed leaves out clients whose only posts are holiday ones.
+  const inFeed = (id) => all.posts.some((p) => p.client === id && !p.holiday)
+  const chips = route.view === 'feed' ? withPosts.filter((c) => inFeed(c.id)) : withPosts
+  const count = (id) => all.posts.filter((p) => p.client === id).length
   const active = contentClients.filter((c) => (c.id in archived ? archived[c.id] : c.active !== false))
   const openCount = { checks: data.checks.filter((c) => c.status === 'open').length, comments: data.comments.filter((c) => c.status === 'open').length }
   const post = route.view === 'post' && all.posts.find((p) => p.id === route.id)
@@ -94,15 +98,15 @@ export default function ContentHub() {
       <main>
         {route.view !== 'post' && (
           <div className="clients" role="group" aria-label="클라이언트">
-            <button className={client === 'all' ? 'on' : ''} onClick={() => setClient('all')}>전체 <small>{all.posts.length}</small></button>
-            {withPosts.map((c) => <button key={c.id} className={client === c.id ? 'on' : ''} onClick={() => setClient(c.id)}><i style={{ background: c.color }} />{c.name} <small>{all.posts.filter((p) => p.client === c.id).length}</small></button>)}
-            {client !== 'all' && !withPosts.some((c) => c.id === client) && <button className="on">{clientInfo(client).name} <small>0</small></button>}
+            <button className={client === 'all' ? 'on' : ''} onClick={() => setClient('all')}>전체 <small>{chips.reduce((n, c) => n + count(c.id), 0)}</small></button>
+            {chips.map((c) => <button key={c.id} className={client === c.id ? 'on' : ''} onClick={() => setClient(c.id)}><i style={{ background: c.color }} />{c.name} <small>{count(c.id)}</small></button>)}
+            {client !== 'all' && !chips.some((c) => c.id === client) && <button className="on">{clientInfo(client).name} <small>{count(client)}</small></button>}
           </div>
         )}
         {error && <p className="miss">새로고침하지 못했어요: {error}</p>}
         {route.view === 'post'
           ? post ? <PostDetail key={post.id} post={post} slide={route.slide} ctx={ctx} /> : <p>이 포스트를 찾지 못했어요. <a className="link" href="#/calendar">캘린더로 돌아가기</a></p>
-          : route.view === 'feed' ? <Feed ctx={ctx} />
+          : route.view === 'feed' ? <Feed ctx={ctx} inFeed={inFeed} />
           : route.view === 'holiday' ? <Holiday ctx={ctx} />
           : route.view === 'checks' ? <Checks ctx={ctx} />
           : route.view === 'comments' ? <Comments ctx={ctx} />
@@ -212,12 +216,12 @@ function Calendar({ ctx, month: chosen, setMonth, statuses, setStatuses, openUpl
   )
 }
 
-function Feed({ ctx }) {
-  const groups = [...new Set(ctx.data.posts.map((p) => p.client))].map((id) => ({ c: clientInfo(id), posts: ctx.data.posts.filter((p) => p.client === id && p.date && p.format !== '스토리').reverse() })).filter((g) => g.posts.length)
+function Feed({ ctx, inFeed }) {
+  const groups = [...new Set(ctx.data.posts.map((p) => p.client))].filter(inFeed).map((id) => ({ c: clientInfo(id), posts: ctx.data.posts.filter((p) => p.client === id && p.date && p.format !== '스토리').reverse() })).filter((g) => g.posts.length)
   return (
     <>
       <div className="head"><h1>피드 미리보기</h1><span className="note">맨 위 왼쪽이 가장 나중에 올라가는 포스트예요. 스토리는 빠져 있어요.</span></div>
-      {!groups.length && <p className="note">날짜가 있는 포스트가 아직 없어요.</p>}
+      {!groups.length && <p className="note">{ctx.data.posts.length && ctx.client !== 'all' && !inFeed(ctx.client) ? <>홀리데이 포스트만 있어서 피드에는 나오지 않아요. <a className="link" href="#/holiday">홀리데이에서 보기</a></> : '날짜가 있는 포스트가 아직 없어요.'}</p>}
       <div className="phones">{groups.map(({ c, posts }) => (
         <div key={c.id} className="phone"><p>{c.instagram || c.name}</p><div className="grid3">{posts.map((p) => <a key={p.id} href={'#/post/' + p.id} aria-label={p.title}>{p.images[0] ? <Thumb src={p.images[0]} w={384} /> : <em>{p.title}</em>}<span>{day(p.date).getMonth() + 1}/{day(p.date).getDate()}</span></a>)}</div></div>
       ))}</div>
