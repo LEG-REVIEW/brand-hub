@@ -6,7 +6,7 @@ import { TEAM_MEMBERS } from '../../lib/teamMembers'
 import PostDetail from './PostDetail'
 import UploadModal from './UploadModal'
 import { CheckRow, CommentRow, Thumb } from './Rows'
-import { DOW, STATUS, api, byDate, day, iso, nice, SHARE } from './util'
+import { DOW, STATUS, api, byDate, day, iso, metaLinks, nice, SHARE } from './util'
 
 const PER_DAY = 3 // cards shown in a calendar day before "더보기"
 import './content.css'
@@ -122,6 +122,7 @@ function Card({ p, ctx }) {
   const c = clientInfo(p.client)
   const checks = ctx.all.checks.filter((k) => k.status === 'open' && k.posts.includes(p.id)).length
   const comments = ctx.all.comments.filter((k) => k.status === 'open' && k.post === p.id).length
+  const meta = p.status === 'scheduled' && metaLinks(p)[0]
   const link = { href: '#/post/' + p.id, draggable: true, onDragStart: (e) => { e.dataTransfer.setData('text/post', p.id); e.dataTransfer.effectAllowed = 'move' }, style: { '--c': c.color } }
   // A story that only reshares a feed post stays a one-line chip.
   if (p.format === '스토리' && p.label === SHARE) return (
@@ -139,7 +140,9 @@ function Card({ p, ctx }) {
         <strong>{p.title}</strong>
         <small>{[p.format, p.type].filter(Boolean).join(', ')}</small>
         <span className="tags">
-          <span className={'tag s-' + p.status}>{STATUS[p.status] || p.status}</span>
+          {meta
+            ? <span className="tag s-scheduled go" role="link" tabIndex={0} title="메타 비즈니스 스위트에서 열기" onClick={(e) => { e.preventDefault(); window.open(meta[1], '_blank', 'noopener') }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); window.open(meta[1], '_blank', 'noopener') } }}>{STATUS.scheduled} ↗</span>
+            : <span className={'tag s-' + p.status}>{STATUS[p.status] || p.status}</span>}
           {p.holiday && <span className="tag hday">홀리데이</span>}
           {p.collab && <span className="tag">공동 게시</span>}
           {checks > 0 && <span className="tag wait">확인 {checks}</span>}
@@ -250,7 +253,7 @@ function Holiday({ ctx }) {
                   <div className="cname"><i style={{ background: c.color }} />{c.name}</div>
                   <div className="tags"><span className={'tag s-' + p.status}>{STATUS[p.status] || p.status}</span>{p.time && <span className="tag">{c.zone || '밴쿠버'} {p.time}</span>}</div>
                   <p>{p.caption || '문구가 아직 없어요.'}</p>
-                  <div className="act">{p.caption && <button onClick={() => copy(p)}>문구 복사</button>}<a className="btn" href={'#/post/' + p.id}>포스트 열기</a></div>
+                  <div className="act">{p.caption && <button onClick={() => copy(p)}>문구 복사</button>}<a className="btn" href={'#/post/' + p.id}>포스트 열기</a>{metaLinks(p).map(([t, u]) => <a key={t} className="btn" href={u} target="_blank" rel="noopener noreferrer">{t} ↗</a>)}</div>
                 </div>
               </article>
             )

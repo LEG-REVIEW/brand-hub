@@ -14,6 +14,18 @@ export const byDate = (a, b) => (a.date || '9999').localeCompare(b.date || '9999
 export const imgUrl = (ref) => blobRefToUrl(ref || '') || ref
 export const missing = (p) => [...new Set((p.caption || '').match(/\[[^\]\n]+\]/g) || [])]
 
+// Links in post.links that open the scheduled post in Meta Business Suite.
+// Once it is published that editor is gone, so they open the published list.
+const META = 'https://business.facebook.com/'
+export const isMeta = (l) => (l[1] || '').startsWith(META)
+export const metaLinks = (p) => {
+  const live = p.status === 'posted' || (p.date && p.date < iso(new Date()))
+  return (p.links || []).filter(isMeta).map(([name, url]) => {
+    const q = new URL(url).searchParams
+    return [name, live ? `${META}latest/posts/published_posts/?asset_id=${q.get('asset_id')}&business_id=${q.get('business_id')}` : url]
+  })
+}
+
 export async function api(method, body, query = '') {
   const res = await fetch('/api/content' + query, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) })
   const json = await res.json().catch(() => ({}))

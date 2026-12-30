@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { clientInfo } from '../../app/contentClients'
 import { CheckRow, CommentRow, Thumb } from './Rows'
-import { FORMATS, STATUS, TYPES, api, byDate, imgUrl, missing, uploadImage, zip } from './util'
+import { FORMATS, STATUS, TYPES, api, byDate, imgUrl, isMeta, metaLinks, missing, uploadImage, zip } from './util'
 
 export default function PostDetail({ post: p, slide: wanted, ctx }) {
   const { all, actions, me } = ctx
@@ -86,6 +86,7 @@ export default function PostDetail({ post: p, slide: wanted, ctx }) {
           <input className="title" key={p.title} defaultValue={p.title} aria-label="제목" onBlur={(e) => e.target.value.trim() && set('title', e.target.value.trim())} />
           <textarea className="gist" key={'g' + p.gist} rows="1" defaultValue={p.gist} aria-label="설명" placeholder="어떤 포스트인지 한 줄 설명" onBlur={(e) => set('gist', e.target.value.trim())} />
           <div className="steps" role="group" aria-label="진행 상태">{Object.entries(STATUS).map(([v, t]) => <button key={v} className={p.status === v ? 'on s-' + v : ''} aria-pressed={p.status === v} onClick={() => set('status', v)}>{t}</button>)}</div>
+          {metaLinks(p).length > 0 && <div className="act"><span className="hint">메타 비즈니스 스위트에서 열기</span>{metaLinks(p).map(([t, u]) => <a key={t} className="btn" href={u} target="_blank" rel="noopener noreferrer">{t} ↗</a>)}</div>}
           <div className="meta">
             {field('date', '날짜', <input type="date" value={p.date} onChange={(e) => set('date', e.target.value)} />)}
             {field('time', `시간 (${c.zone || '밴쿠버'})`, <input type="time" value={p.time} onChange={(e) => set('time', e.target.value)} />)}
@@ -112,7 +113,7 @@ export default function PostDetail({ post: p, slide: wanted, ctx }) {
             {checks.length ? checks.slice().sort(doneLast).map((x) => <CheckRow key={x.id} c={x} ctx={ctx} />) : <p className="note">없어요.</p>}
             <div className="act"><select value={who} onChange={(e) => setWho(e.target.value)} aria-label="누가 확인하는지">{whos.map((w) => <option key={w}>{w}</option>)}</select><input value={check} onChange={(e) => setCheck(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && addCheck()} placeholder="확인할 내용 추가" aria-label="확인할 내용 추가" /><button onClick={addCheck}>추가</button></div>
           </section>
-          {p.links?.length > 0 && <section><h3>파일과 링크</h3>{p.links.filter((s) => /^https?:/.test(s[1])).map((s) => <a key={s[1]} className="link src" href={s[1]} target="_blank" rel="noopener noreferrer">{s[0]}</a>)}</section>}
+          {p.links?.some((s) => !isMeta(s)) && <section><h3>파일과 링크</h3>{p.links.filter((s) => /^https?:/.test(s[1]) && !isMeta(s)).map((s) => <a key={s[1]} className="link src" href={s[1]} target="_blank" rel="noopener noreferrer">{s[0]}</a>)}</section>}
           {p.sources?.length > 0 && <section><h3>내용 근거</h3>{p.sources.filter((s) => /^https?:/.test(s[1])).map((s) => <a key={s[1]} className="link src" href={s[1]} target="_blank" rel="noopener noreferrer">{s[0]}</a>)}</section>}
           <button className="text danger" onClick={async () => { if (window.confirm(`"${p.title}" 포스트를 지울까요?`)) { await actions.remove(p.id); window.location.hash = '#/calendar' } }}>이 포스트 지우기</button>
         </div>
