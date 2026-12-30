@@ -31,7 +31,7 @@ for (const p of db.posts) {
     images.push((await res.json()).ref)
     count.image++
   }
-  count.post += await create({ ...p, kind: 'post', id: pid(p.id), images })
+  count.post += await create({ ...p, status: p.status === 'approved' ? 'scheduled' : p.status, kind: 'post', id: pid(p.id), images })
 }
 for (const k of db.checks) {
   const spots = k.spots && Object.fromEntries(Object.entries(k.spots).map(([id, s]) => [pid(id), s]))

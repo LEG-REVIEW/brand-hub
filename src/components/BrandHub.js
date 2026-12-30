@@ -10,7 +10,7 @@ import ExportTab from './ExportTab'
 function buildSystemPrompt(client) {
   const colorDesc = client.colors.map((hex, i) => `${client.colorNames[i]} (${hex})`).join(', ')
   const avoid = client.avoid ? `\nNEVER USE: ${client.avoid}` : ''
-  const location = client.address || 'Vancouver, BC'
+  const location = client.address || client.market || 'Vancouver, BC'
   return `You are a social media content creator for ${client.name} (${client.nameKo}), a ${client.category} in ${location}.
 
 BRAND COLORS: ${colorDesc}
@@ -18,7 +18,7 @@ TONE: ${client.tone.join(', ')}
 KEY SERVICES: ${client.highlights.join(', ')}
 DESIGN SCHEDULE: ${client.schedule}${avoid}
 
-Always write in the brand voice. Use exact HEX color codes when referencing colors. Keep content relevant to the Vancouver/BC market.`
+Always write in the brand voice. Use exact HEX color codes when referencing colors. Keep content relevant to the ${client.market || 'Vancouver/BC'} market.`
 }
 
 
@@ -71,7 +71,7 @@ export default function BrandHub() {
 
   return (
     <div style={{ fontFamily: "'Inter', -apple-system, sans-serif", background: "#F7F5F2", minHeight: "100vh" }}>
-      <div style={{ background: "#1a1a1a", padding: "18px 28px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <div style={{ background: "#1a1a1a", padding: "18px 28px", display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", alignItems: "center" }}>
         <div>
           <div style={{ color: "#C8B89A", fontSize: 10, letterSpacing: 3, textTransform: "uppercase", marginBottom: 3 }}>Vancouver Marketing Agency</div>
           <div style={{ color: "#FFF", fontSize: 20, fontWeight: 700, letterSpacing: -0.5 }}>Brand Hub</div>
@@ -87,11 +87,14 @@ export default function BrandHub() {
             </button>
           )}
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <a href="/content" style={{ padding: '7px 14px', background: '#C8B89A', color: '#1a1a1a', borderRadius: 8, fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>
+          <a href="/tasks" style={{ padding: '7px 14px', background: '#2B2A28', color: '#fff', border: '1px solid #45423D', borderRadius: 8, fontSize: 12, fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+            ✅ 태스크
+          </a>
+          <a href="/content" style={{ padding: '7px 14px', background: '#C8B89A', color: '#1a1a1a', borderRadius: 8, fontSize: 12, fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
             📅 콘텐츠
           </a>
           <a href="/password" style={{ color: '#aaa', fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}>비밀번호</a>
-          <div style={{ color: "#555", fontSize: 12 }}>{filtered.length} clients</div>
+          <div style={{ color: "#555", fontSize: 12, whiteSpace: "nowrap" }}>{filtered.length} clients</div>
         </div>
         </div>
       </div>
@@ -144,7 +147,7 @@ export default function BrandHub() {
                     🎨 Canva
                   </a>
                 )}
-                <a href={selected.website} target="_blank" rel="noopener noreferrer" style={{ padding: "7px 13px", background: "#F0EDE8", borderRadius: 8, fontSize: 12, color: "#555", textDecoration: "none" }}>🌐 Website</a>
+                {selected.website && <a href={selected.website} target="_blank" rel="noopener noreferrer" style={{ padding: "7px 13px", background: "#F0EDE8", borderRadius: 8, fontSize: 12, color: "#555", textDecoration: "none" }}>🌐 Website</a>}
                 <button onClick={() => copyNotion(selected)} style={{ padding: "7px 13px", background: "#1a1a1a", borderRadius: 8, fontSize: 12, color: "#fff", border: "none", cursor: "pointer" }}>{copied ? "✓ Copied!" : "📋 Copy to Notion"}</button>
               </div>
             </div>
@@ -196,14 +199,14 @@ export default function BrandHub() {
                   <div style={{ fontSize: 10, color: "#999", letterSpacing: 2, textTransform: "uppercase", marginBottom: 12 }}>Contact & Social</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                      <a href={`https://instagram.com/${selected.instagram.replace("@", "")}`} target="_blank" rel="noopener noreferrer"
+                      {selected.instagram && <a href={`https://instagram.com/${selected.instagram.replace("@", "")}`} target="_blank" rel="noopener noreferrer"
                         style={{ padding: "9px 14px", background: "#F7F5F2", borderRadius: 8, fontSize: 12, color: "#444", textDecoration: "none" }}>
                         📸 {selected.instagram} ↗
-                      </a>
-                      <a href={selected.website} target="_blank" rel="noopener noreferrer"
+                      </a>}
+                      {selected.website && <a href={selected.website} target="_blank" rel="noopener noreferrer"
                         style={{ padding: "9px 14px", background: "#F7F5F2", borderRadius: 8, fontSize: 12, color: "#444", textDecoration: "none" }}>
                         🌐 {selected.website.replace("https://", "")}
-                      </a>
+                      </a>}
                       {selected.phone && (
                         <div onClick={() => { navigator.clipboard.writeText(selected.phone); setCopied("phone"); setTimeout(() => setCopied(""), 1500); }}
                           style={{ padding: "9px 14px", background: "#F7F5F2", borderRadius: 8, fontSize: 12, color: "#444", cursor: "pointer", userSelect: "none" }}>
@@ -250,7 +253,7 @@ export default function BrandHub() {
               <div style={{ background: "#FFF", borderRadius: 12, padding: 22 }}>
                 <div style={{ fontSize: 10, color: "#999", letterSpacing: 2, textTransform: "uppercase", marginBottom: 18 }}>Design Schedule</div>
                 <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 24 }}>
-                  {["Weekly Post", selected.schedule.includes("Holiday") ? "🎄 Holiday Designs" : null, selected.schedule.includes("Promo") ? "🔥 Promotions" : null].filter(Boolean).map((item, i) => (
+                  {[selected.schedule === "As needed" ? "As needed" : "Weekly Post", selected.schedule.includes("Holiday") ? "🎄 Holiday Designs" : null, selected.schedule.includes("Promo") ? "🔥 Promotions" : null].filter(Boolean).map((item, i) => (
                     <div key={i} style={{ padding: "14px 18px", background: "#F7F5F2", borderRadius: 10, fontSize: 13, color: "#444", fontWeight: 500 }}>📅 {item}</div>
                   ))}
                 </div>

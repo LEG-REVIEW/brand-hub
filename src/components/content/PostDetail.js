@@ -30,7 +30,7 @@ export default function PostDetail({ post: p, slide: wanted, ctx }) {
     if (p[k] === v) return
     await actions.update(p.id, { [k]: v })
     const left = checks.filter((x) => x.status === 'open').length + miss.length
-    actions.toast(k === 'status' && (v === 'approved' || v === 'posted') && left ? `저장했어요. 아직 확인할 것이 ${left}개 남아 있어요.` : '저장했어요')
+    actions.toast(k === 'status' && (v === 'scheduled' || v === 'posted') && left ? `저장했어요. 아직 확인할 것이 ${left}개 남아 있어요.` : '저장했어요')
   }
   const field = (k, label, el) => <label>{label}{el}</label>
   const sel = (k, opts) => <select value={p[k]} onChange={(e) => set(k, e.target.value)}>{opts.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
@@ -85,10 +85,10 @@ export default function PostDetail({ post: p, slide: wanted, ctx }) {
         <div>
           <input className="title" key={p.title} defaultValue={p.title} aria-label="제목" onBlur={(e) => e.target.value.trim() && set('title', e.target.value.trim())} />
           <textarea className="gist" key={'g' + p.gist} rows="1" defaultValue={p.gist} aria-label="설명" placeholder="어떤 포스트인지 한 줄 설명" onBlur={(e) => set('gist', e.target.value.trim())} />
+          <div className="steps" role="group" aria-label="진행 상태">{Object.entries(STATUS).map(([v, t]) => <button key={v} className={p.status === v ? 'on s-' + v : ''} aria-pressed={p.status === v} onClick={() => set('status', v)}>{t}</button>)}</div>
           <div className="meta">
             {field('date', '날짜', <input type="date" value={p.date} onChange={(e) => set('date', e.target.value)} />)}
             {field('time', `시간 (${c.zone || '밴쿠버'})`, <input type="time" value={p.time} onChange={(e) => set('time', e.target.value)} />)}
-            {field('status', '상태', sel('status', Object.entries(STATUS)))}
             {field('type', '종류', sel('type', [['', '선택 안 함'], ...types.map((t) => [t, t])]))}
             {field('format', '형식', sel('format', FORMATS.map((t) => [t, t])))}
           </div>

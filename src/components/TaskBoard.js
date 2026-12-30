@@ -687,9 +687,14 @@ export default function TaskBoard() {
 
   return (
     <div style={{ maxWidth: 1300, margin: '0 auto', padding: '16px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-        <h1 style={{ fontSize: 20, fontWeight: 700, color: '#1a1a1a' }}>✅ Tasks</h1>
-        <div style={{ display: 'flex', gap: 8 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+        <h1 style={{ fontSize: 20, fontWeight: 700, color: '#1a1a1a', whiteSpace: 'nowrap' }}>✅ Tasks</h1>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <a
+            href="/"
+            style={{ padding: '8px 14px', background: '#fff', color: '#666', border: '1px solid #ddd', borderRadius: 8, fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}>
+            🗂️ Brand Hub
+          </a>
           <a
             href="/content"
             style={{ padding: '8px 14px', background: '#fff', color: '#666', border: '1px solid #ddd', borderRadius: 8, fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}

@@ -11,7 +11,7 @@ const FIELDS = {
   event: ['date', 'text'],
 };
 const DEFAULTS = {
-  post: { title: '새 포스트', type: '', format: '사진', date: '', time: '', status: 'review', gist: '', caption: '', images: [], link: '' },
+  post: { title: '새 포스트', type: '', format: '사진', date: '', time: '', status: 'draft', gist: '', caption: '', images: [], link: '' },
   comment: { post: '', slide: null, x: null, y: null, area: 'post', text: '', status: 'open', reply: '', author: '' },
   check: { title: '', who: '우리', why: '', ask: '', posts: [], status: 'open', answer: '' },
   event: { date: '', text: '' },

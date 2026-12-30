@@ -23,7 +23,7 @@
 .cc nav a { display: flex; align-items: center; gap: 6px; padding: 0 12px; font-weight: 600; color: #aaa49a; border-bottom: 3px solid transparent; border-top: 3px solid transparent; white-space: nowrap }
 .cc nav a:hover, .cc nav a.on { color: #fff } .cc nav a.on { border-bottom-color: var(--gold) }
 .cc nav b { font-size: 12.5px; background: var(--gold); color: var(--ink); border-radius: 10px; padding: 0 7px; line-height: 20px }
-.cc header .ghost { color: #cfc8bc; font-weight: 600; white-space: nowrap; padding: 0 6px } .cc header .ghost:hover { color: #fff }
+.cc header .ghost { background: #2b2a28; border: 1px solid #45423d; border-radius: 8px; padding: 7px 13px; font-weight: 600; white-space: nowrap } .cc header .ghost:hover { border-color: #857d70 }
 .cc header .who { width: auto; background: #2b2a28; border-color: #45423d; color: #fff; padding: 7px 9px }
 .cc main { max-width: 1480px; margin: 0 auto; padding: 22px 28px 80px }
 
@@ -54,6 +54,9 @@
 .cc .tags { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap } .cc .tags:empty { display: none }
 .cc .tag { font-size: 12.5px; font-weight: 600; border-radius: 5px; padding: 1px 6px; background: #f0ece4; color: var(--soft); white-space: nowrap }
 .cc .tag.wait { background: var(--amber-bg); color: var(--amber) } .cc .tag.cmt { background: var(--link-bg); color: var(--link) } .cc .tag.ok { background: var(--green-bg); color: var(--green) }
+.cc .s-idea { background: #f0ece4; color: #5f594f } .cc .s-draft { background: #ece8f8; color: #5a45a0 } .cc .s-review { background: #dff0f4; color: #1d6273 } .cc .s-scheduled { background: #eaf3d8; color: #4c6a12 } .cc .s-posted { background: var(--green-bg); color: var(--green) }
+.cc .steps { display: flex; margin-top: 14px } .cc .steps button { flex: 1; padding: 9px 4px; border-radius: 0; margin-left: -1px; color: var(--soft); font-weight: 500; position: relative } .cc .steps button:first-child { border-radius: 8px 0 0 8px; margin-left: 0 } .cc .steps button:last-child { border-radius: 0 8px 8px 0 }
+.cc .steps button.on { border-color: currentColor; font-weight: 700; z-index: 1 } .cc .steps button.on.s-idea { background: #f0ece4; color: #5f594f } .cc .steps button.on.s-draft { background: #ece8f8; color: #5a45a0 } .cc .steps button.on.s-review { background: #dff0f4; color: #1d6273 } .cc .steps button.on.s-scheduled { background: #eaf3d8; color: #4c6a12 } .cc .steps button.on.s-posted { background: var(--green-bg); color: var(--green) }
 .cc .tray { margin-top: 18px; padding: 14px; border: 1px dashed #c9c1b3; border-radius: 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; color: var(--soft) } .cc .tray .card { width: 230px; margin: 0; color: var(--ink) }
 
 .cc .phones { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 24px; align-items: start }

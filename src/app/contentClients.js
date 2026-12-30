@@ -1,17 +1,16 @@
 import { clients } from './clients';
 
-// Clients that have content but no brand page in clients.js yet, plus extra
-// settings the content page needs. instagram = handle shown in the feed
-// preview, zone = label next to the posting time.
+// Clients that have content but no brand page in clients.js yet.
 const extra = [
-  { id: 'uglyrice', name: 'Ugly Rice', emoji: '🍚', color: '#C92A1E', instagram: 'theuglyrice', zone: '덴버' },
-  { id: 'inera', name: 'INERA', emoji: '💧', color: '#2446A8', instagram: 'inera_beauty' },
-  { id: 'kwkoreanbbq', name: 'KW Korean BBQ House', emoji: '🍖', color: '#8A4B2A' },
   { id: 'sizzlepan', name: 'Sizzle Pan', emoji: '🍳', color: '#B4542B' },
 ];
 
-// Content-page settings for clients that are already in clients.js.
+// Content-page settings for clients in clients.js. instagram = handle shown in
+// the feed preview, zone = label next to the posting time.
 const overrides = {
+  uglyrice: { name: 'Ugly Rice', color: '#C92A1E', zone: '덴버' },
+  inera: { color: '#2446A8' },
+  kwkoreanbbq: { color: '#B4501B', zone: '시애틀' },
   illo: { color: '#8A6A12', instagram: 'illo_ubc' },
 };
 

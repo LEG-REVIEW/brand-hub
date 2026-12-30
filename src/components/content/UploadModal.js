@@ -12,7 +12,7 @@ export default function UploadModal({ start, clients, actions, me, close, done }
   const [rows, setRows] = useState({})
   const [one, setOne] = useState({ title: '', caption: '', format: '', link: '' })
   const [date, setDate] = useState(start.date || '')
-  const [status, setStatus] = useState('review')
+  const [status, setStatus] = useState('draft')
   const [busy, setBusy] = useState('')
   const [over, setOver] = useState(false)
   const pick = useRef(), box = useRef()

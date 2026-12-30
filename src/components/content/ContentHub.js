@@ -81,8 +81,9 @@ export default function ContentHub() {
   return (
     <div className="cc">
       <header>
-        <a className="brand" href="/">Brand Hub <span>콘텐츠</span></a>
+        <a className="brand" href="#/calendar">콘텐츠</a>
         <nav>{TABS.map(([v, t]) => <a key={v} href={'#/' + v} className={route.view === v || (v === 'calendar' && route.view === 'post') ? 'on' : ''}>{t}{openCount[v] ? <b>{openCount[v]}</b> : null}</a>)}</nav>
+        <a className="ghost" href="/">Brand Hub</a>
         <a className="ghost" href="/tasks">태스크</a>
         <select className="who" value={me} onChange={(e) => pickMe(e.target.value)} aria-label="내 이름"><option value="">내 이름 선택</option>{TEAM_MEMBERS.map((n) => <option key={n}>{n}</option>)}</select>
         <button className="gold" onClick={() => setUpload({ client: client === 'all' ? '' : client })}>포스트 올리기</button>
@@ -121,7 +122,7 @@ function Card({ p, ctx }) {
         <strong>{p.title}</strong>
         <small>{[p.format, p.type].filter(Boolean).join(', ')}</small>
         <span className="tags">
-          {p.status !== 'review' && <span className={'tag ' + (p.status === 'approved' || p.status === 'posted' ? 'ok' : '')}>{STATUS[p.status]}</span>}
+          <span className={'tag s-' + p.status}>{STATUS[p.status] || p.status}</span>
           {p.collab && <span className="tag">공동 게시</span>}
           {checks > 0 && <span className="tag wait">확인 {checks}</span>}
           {comments > 0 && <span className="tag cmt">코멘트 {comments}</span>}
